@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3分タイマー</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    h1 {
+      color: #e0e0e0;
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+      letter-spacing: 0.2em;
+    }
+
+    .timer-ring {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 0 auto 2rem;
+    }
+
+    .timer-ring svg {
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: #16213e;
+      stroke-width: 12;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: #e94560;
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 754;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear, stroke 0.5s;
+    }
+
+    .time-display {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 4rem;
+      font-weight: 700;
+      color: #e0e0e0;
+      letter-spacing: 0.05em;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    button {
+      padding: 0.8rem 2rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active { transform: scale(0.96); }
+
+    #startBtn {
+      background: #e94560;
+      color: white;
+    }
+
+    #resetBtn {
+      background: #16213e;
+      color: #e0e0e0;
+      border: 2px solid #e94560;
+    }
+
+    .finished .ring-progress { stroke: #4ecca3; }
+    .finished .time-display { color: #4ecca3; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>3分タイマー</h1>
+    <div class="timer-ring" id="timerRing">
+      <svg width="280" height="280" viewBox="0 0 280 280">
+        <circle class="ring-bg" cx="140" cy="140" r="120"/>
+        <circle class="ring-progress" id="ring" cx="140" cy="140" r="120"/>
+      </svg>
+      <div class="time-display" id="display">3:00</div>
+    </div>
+    <div class="controls">
+      <button id="startBtn">スタート</button>
+      <button id="resetBtn">リセット</button>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL = 180;
+    const CIRCUMFERENCE = 2 * Math.PI * 120;
+
+    let remaining = TOTAL;
+    let interval = null;
+    let running = false;
+
+    const display = document.getElementById('display');
+    const ring = document.getElementById('ring');
+    const startBtn = document.getElementById('startBtn');
+    const timerRing = document.getElementById('timerRing');
+
+    ring.style.strokeDasharray = CIRCUMFERENCE;
+    ring.style.strokeDashoffset = 0;
+
+    function updateDisplay() {
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      display.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+      const offset = CIRCUMFERENCE * (1 - remaining / TOTAL);
+      ring.style.strokeDashoffset = offset;
+    }
+
+    function tick() {
+      if (remaining <= 0) {
+        clearInterval(interval);
+        running = false;
+        startBtn.textContent = 'スタート';
+        timerRing.classList.add('finished');
+        new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAA...').play().catch(()=>{});
+        return;
+      }
+      remaining--;
+      updateDisplay();
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (remaining <= 0) return;
+      if (running) {
+        clearInterval(interval);
+        running = false;
+        startBtn.textContent = 'スタート';
+      } else {
+        interval = setInterval(tick, 1000);
+        running = true;
+        startBtn.textContent = '一時停止';
+        timerRing.classList.remove('finished');
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      clearInterval(interval);
+      running = false;
+      remaining = TOTAL;
+      startBtn.textContent = 'スタート';
+      timerRing.classList.remove('finished');
+      updateDisplay();
+    });
+  </script>
+</body>
+</html>
